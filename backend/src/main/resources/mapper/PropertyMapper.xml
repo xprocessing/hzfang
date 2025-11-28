@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.realestate.mapper.PropertyMapper">
+
+    <select id="selectPropertyPage" resultType="com.realestate.entity.Property">
+        SELECT * FROM properties
+        <where>
+            status = 1
+            <if test="city != null and city != ''">
+                AND city = #{city}
+            </if>
+            <if test="district != null and district != ''">
+                AND district = #{district}
+            </if>
+            <if test="propertyType != null and propertyType != ''">
+                AND property_type = #{propertyType}
+            </if>
+            <if test="minPrice != null">
+                AND price >= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND price &lt;= #{maxPrice}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%') 
+                     OR developer LIKE CONCAT('%', #{keyword}, '%') 
+                     OR address LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectPropertiesByLocation" resultType="com.realestate.entity.Property">
+        SELECT * FROM properties 
+        WHERE status = 1 
+        AND latitude BETWEEN #{minLat} AND #{maxLat}
+        AND longitude BETWEEN #{minLng} AND #{maxLng}
+        ORDER BY price ASC
+    </select>
+
+    <select id="selectHotProperties" resultType="com.realestate.entity.Property">
+        SELECT p.* FROM properties p
+        LEFT JOIN user_view_records uvr ON p.id = uvr.property_id
+        WHERE p.status = 1
+        GROUP BY p.id
+        ORDER BY COUNT(uvr.id) DESC, p.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectRecommendedProperties" resultType="com.realestate.entity.Property">
+        SELECT p.* FROM properties p
+        WHERE p.status = 1
+        ORDER BY p.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>
